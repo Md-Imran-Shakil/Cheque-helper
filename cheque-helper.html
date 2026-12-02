@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cheque Helper</title>
+<style>
+:root{--bg:#f6f8fc;--card:#fff;--tx:#12182b;--mu:#6b7488;--bd:#e3e8f2;--pr:#3b62e6;--pr2:#2a4bc9;--in:#eef3ff;--ok:#16794c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1424;--card:#1a2036;--tx:#eef1fa;--mu:#9aa4bd;--bd:#2a3350;--in:#222b4a;--ok:#5fd39b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1424;--card:#1a2036;--tx:#eef1fa;--mu:#9aa4bd;--bd:#2a3350;--in:#222b4a;--ok:#5fd39b;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Noto Sans Bengali","Kalpurush","Siyam Rupali",sans-serif;font-size:16px;line-height:1.45}
+main{max-width:520px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:26px;margin:6px 0 2px}
+.sub{color:var(--mu);margin:0 0 18px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.top h2{font-size:21px;margin:0;flex:1}
+.back{width:42px;height:42px;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--pr);font-size:20px;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;text-align:left;color:var(--tx);cursor:pointer;font:inherit}
+.tile b{display:block;font-size:18px;margin:10px 0 2px}
+.tile span.d{color:var(--mu);font-size:13px}
+.tile i{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;font-style:normal;font-weight:700;color:#fff;background:var(--pr)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;margin-bottom:14px}
+label.l{display:block;color:var(--mu);font-size:14px;margin-bottom:6px}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--in);border:2px solid var(--bd);border-radius:14px;padding:12px 14px;outline:none}
+input:focus,select:focus,textarea:focus,button:focus-visible{border-color:var(--pr);outline:2px solid var(--pr);outline-offset:1px}
+textarea{min-height:96px;resize:vertical}
+.seg{display:flex;gap:8px;margin:12px 0 0}
+.seg button{flex:1;padding:10px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;cursor:pointer}
+.seg button.on{border-color:var(--pr);background:var(--in);color:var(--pr);font-weight:700}
+.res{background:var(--in);border-radius:16px;padding:14px;min-height:84px;font-size:19px;font-weight:600;word-break:break-word}
+.res.empty{color:var(--mu);font-weight:400;font-size:16px}
+.fig{color:var(--mu);font-size:14px;margin-top:6px;font-weight:400}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{border:1px solid var(--bd);background:var(--card);color:var(--pr);border-radius:999px;padding:10px 16px;font:inherit;cursor:pointer}
+.btn.p{background:var(--pr);color:#fff;border-color:var(--pr);width:100%;padding:14px;border-radius:16px;font-weight:700}
+.btn.p:active{background:var(--pr2)}
+.sp{flex:1}
+.den{display:grid;grid-template-columns:76px 16px 1fr 1fr;gap:8px;align-items:center;margin-bottom:8px}
+.nt{height:36px;border-radius:6px;color:#fff;display:flex;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:15px;border:2px solid rgba(255,255,255,.55);box-shadow:inset 0 0 0 2px rgba(0,0,0,.15),0 1px 2px rgba(0,0,0,.25);text-shadow:0 1px 1px rgba(0,0,0,.35)}
+.nt small{font-size:11px;font-weight:600}
+.den input{padding:9px 12px}
+.den output{background:var(--in);border-radius:12px;padding:9px 12px;text-align:right}
+.bar{position:sticky;bottom:0;background:var(--pr);color:#fff;border-radius:18px;padding:12px 16px;display:flex;justify-content:space-between;gap:10px;margin-top:10px}
+.bar small{display:block;opacity:.85}
+.rec{border-bottom:1px solid var(--bd);padding:12px 0}
+.rec:last-child{border:0}
+.rec .t{color:var(--mu);font-size:12px}
+.rec .w{font-weight:600;margin:4px 0}
+.rec button{background:none;border:0;color:var(--pr);padding:4px 10px 4px 0;font:inherit;cursor:pointer}
+.note{color:var(--mu);font-size:13px;margin:8px 0 0}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#12182b;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+
+<section id="home">
+  <h1>Cheque Helper</h1>
+  <p class="sub">চেক ও ডিপোজিট স্লিপের কাজের জন্য</p>
+  <div class="grid">
+    <button class="tile" data-go="n2w"><i>১২৩</i><b>Number To Word</b><span class="d">সংখ্যা থেকে কথায়</span></button>
+    <button class="tile" data-go="w2n"><i>অআ</i><b>Word To Number</b><span class="d">কথা থেকে সংখ্যায়</span></button>
+    <button class="tile" data-go="dep"><i>৳</i><b>Deposit Slip</b><span class="d">নোট গুনে মোট টাকা</span></button>
+    <button class="tile" data-go="recs"><i>≡</i><b>View Records</b><span class="d">সেভ করা হিসাব</span></button>
+  </div>
+</section>
+
+<section id="n2w" hidden>
+  <div class="top"><button class="back" data-go="home" aria-label="Back">‹</button><h2>Number To Word</h2></div>
+  <div class="card">
+    <label class="l" for="n2wIn">Enter Number (যেমন 120000 বা 5250.50)</label>
+    <input id="n2wIn" inputmode="decimal" autocomplete="off" placeholder="Enter Number">
+    <div class="seg" id="n2wLang"><button data-l="en" class="on">English</button><button data-l="bn">বাংলা</button></div>
+  </div>
+  <div class="card">
+    <div class="res empty" id="n2wOut">Result will appear here</div>
+    <div class="row">
+      <button class="btn" id="n2wListen">Listen</button><span class="sp"></span>
+      <button class="btn" id="n2wCopy">Copy</button><button class="btn" id="n2wShare">Share</button>
+    </div>
+  </div>
+  <button class="btn p" id="n2wSave">Save Record</button>
+</section>
+
+<section id="w2n" hidden>
+  <div class="top"><button class="back" data-go="home" aria-label="Back">‹</button><h2>Word To Number</h2></div>
+  <div class="card">
+    <label class="l" for="w2nIn">Enter Words (English বা বাংলা)</label>
+    <textarea id="w2nIn" placeholder="One Lakh Twenty Thousand Taka Only"></textarea>
+  </div>
+  <div class="card">
+    <div class="res empty" id="w2nOut">Result will appear here</div>
+    <div class="row"><button class="btn" id="w2nCopy">Copy</button><button class="btn" id="w2nShare">Share</button></div>
+  </div>
+  <button class="btn p" id="w2nSave">Save Record</button>
+</section>
+
+<section id="dep" hidden>
+  <div class="top"><button class="back" data-go="home" aria-label="Back">‹</button><h2>Deposit Slip</h2><button class="btn" id="depReset">Reset</button></div>
+  <div class="card" id="denList"></div>
+  <div class="card">
+    <label class="l" for="newDen">Add your specific denom</label>
+    <div class="row" style="margin:0"><input id="newDen" type="number" inputmode="numeric" placeholder="যেমন 25" style="flex:1;width:auto"><button class="btn" id="addDen">Add</button></div>
+  </div>
+  <div class="bar"><div><small>Notes</small><b id="notes">0</b></div><div style="text-align:right"><small>Total Amount</small><b id="total">0</b></div></div>
+  <div class="card" style="margin-top:14px">
+    <div class="res empty" id="depWords">মোট কথায় এখানে দেখাবে</div>
+    <div class="row"><button class="btn" id="depCopy">Copy</button><button class="btn" id="depSave">Save Record</button></div>
+  </div>
+</section>
+
+<section id="recs" hidden>
+  <div class="top"><button class="back" data-go="home" aria-label="Back">‹</button><h2>Saved Records</h2><button class="btn" id="clearAll">Clear all</button></div>
+  <div class="card" id="recList"></div>
+</section>
+
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const BN="শূন্য এক দুই তিন চার পাঁচ ছয় সাত আট নয় দশ এগারো বারো তেরো চৌদ্দ পনেরো ষোলো সতেরো আঠারো ঊনিশ বিশ একুশ বাইশ তেইশ চব্বিশ পঁচিশ ছাব্বিশ সাতাশ আটাশ ঊনত্রিশ ত্রিশ একত্রিশ বত্রিশ তেত্রিশ চৌত্রিশ পঁয়ত্রিশ ছত্রিশ সাঁইত্রিশ আটত্রিশ ঊনচল্লিশ চল্লিশ একচল্লিশ বিয়াল্লিশ তেতাল্লিশ চুয়াল্লিশ পঁয়তাল্লিশ ছেচল্লিশ সাতচল্লিশ আটচল্লিশ ঊনপঞ্চাশ পঞ্চাশ একান্ন বাহান্ন তিপ্পান্ন চুয়ান্ন পঞ্চান্ন ছাপ্পান্ন সাতান্ন আটান্ন ঊনষাট ষাট একষট্টি বাষট্টি তেষট্টি চৌষট্টি পঁয়ষট্টি ছিষট্টি সাতষট্টি আটষট্টি ঊনসত্তর সত্তর একাত্তর বাহাত্তর তিয়াত্তর চুয়াত্তর পঁচাত্তর ছিয়াত্তর সাতাত্তর আটাত্তর ঊনআশি আশি একাশি বিরাশি তিরাশি চুরাশি পঁচাশি ছিয়াশি সাতাশি অষ্টাশি ঊননব্বই নব্বই একানব্বই বিরানব্বই তিরানব্বই চুরানব্বই পঁচানব্বই ছিয়ানব্বই সাতানব্বই আটানব্বই নিরানব্বই".split(" ");
+const EO="Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen".split(" ");
+const TE="Twenty Thirty Forty Fifty Sixty Seventy Eighty Ninety".split(" ");
+const e100=n=>n<20?EO[n]:TE[(n/10|0)-2]+(n%10?" "+EO[n%10]:"");
+const NEN=["Crore","Lakh","Thousand","Hundred"],NBN=["কোটি","লাখ","হাজার","শত"];
+function ind(n,f,N){
+  const p=[],cr=Math.floor(n/1e7);
+  if(cr)p.push(ind(cr,f,N)+" "+N[0]);
+  const l=Math.floor(n/1e5)%100;if(l)p.push(f(l)+" "+N[1]);
+  const t=Math.floor(n/1e3)%100;if(t)p.push(f(t)+" "+N[2]);
+  const h=Math.floor(n/100)%10;if(h)p.push(f(h)+" "+N[3]);
+  if(n%100)p.push(f(n%100));
+  return p.join(" ");
+}
+const words=(n,lang)=>n===0?(lang==="bn"?BN[0]:"Zero"):lang==="bn"?ind(n,i=>BN[i],NBN):ind(n,e100,NEN);
+const toEnDigits=s=>s.replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d));
+const fmt=(n,p)=>n.toLocaleString("en-IN")+(p?"."+String(p).padStart(2,"0"):"");
+
+function cheque(str,lang){
+  const s=toEnDigits(str).replace(/[,\s৳]/g,"").replace(/(tk|taka|\/-)/gi,"");
+  if(!/^\d{1,15}(\.\d*)?$/.test(s))return null;
+  const [a,b=""]=s.split(".");const n=+a,p=+((b+"00").slice(0,2));
+  let w;
+  if(lang==="bn"){
+    w=(n?words(n,"bn")+" টাকা":"")+(p?(n?" ও ":"")+words(p,"bn")+" পয়সা":"")+" মাত্র";
+    if(!n&&!p)w="শূন্য টাকা মাত্র";
+  }else{
+    w=(n?words(n,"en")+" Taka":"")+(p?(n?" and ":"")+words(p,"en")+" Paisa":"")+" Only";
+    if(!n&&!p)w="Zero Taka Only";
+  }
+  return {w,fig:"Tk "+fmt(n,p)+"/-",n,p};
+}
+
+const M={};EO.forEach((w,i)=>M[w.toLowerCase()]=i);TE.forEach((w,i)=>M[w.toLowerCase()]=(i+2)*10);BN.forEach((w,i)=>M[w]=i);
+const X={hundred:100,"শত":100,thousand:1e3,"হাজার":1e3,lakh:1e5,lac:1e5,"লাখ":1e5,"লক্ষ":1e5,million:1e6,crore:1e7,"কোটি":1e7,billion:1e9};
+const SKIP=new Set(["","and","only","ও","মাত্র"]);
+function pw(t,bad){
+  let total=0,cur=0;
+  t.toLowerCase().replace(/[,\-]/g," ").split(/\s+/).forEach(k=>{
+    if(SKIP.has(k))return;
+    if(k in M&&!(k in X))cur+=M[k];
+    else if(k in X){if(X[k]===100)cur=(cur||1)*100;else{total+=(cur||1)*X[k];cur=0}}
+    else bad.push(k);
+  });
+  return total+cur;
+}
+function parse(t){
+  const bad=[],parts=t.split(/taka|টাকা/i);
+  let a,b;
+  if(parts.length===1&&/paisa|পয়সা/i.test(t)){a=0;b=pw(t.replace(/paisa|পয়সা/gi," "),bad)}
+  else{a=pw(parts[0],bad);b=pw(parts.slice(1).join(" ").replace(/paisa|পয়সা/gi," "),bad)}
+  return {a,b,bad};
+}
+
+let mem=[];
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return k==="recs"?mem:d}},
+  set(k,v){if(k==="recs")mem=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),1600)}
+async function copy(t){if(!t)return;if(window.Android){Android.copyText(t);toast("Copied");return}if(window.Android&&Android.copy){Android.copy(t);toast("Copied");return}try{await navigator.clipboard.writeText(t);toast("Copied")}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("Copied")}catch(_){toast("Copy not supported")}a.remove()}}
+async function share(t){if(!t)return;if(window.Android){Android.shareText(t);return}if(window.Android&&Android.share){Android.share(t);return}if(navigator.share){try{await navigator.share({text:t})}catch(e){}}else copy(t)}
+function saveRec(type,input,result){
+  if(!result){toast("Nothing to save");return}
+  const r=store.get("recs",[]);r.unshift({id:Date.now(),type,input,result,time:new Date().toLocaleString("en-GB")});
+  store.set("recs",r.slice(0,300));toast("Saved");
+}
+
+function go(id){
+  document.querySelectorAll("main>section").forEach(s=>s.hidden=s.id!==id);
+  if(id==="recs")renderRecs();
+  window.scrollTo(0,0);
+}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)go(g.dataset.go)});
+
+/* Number to word */
+let nLang="en",nRes=null;
+function n2w(){
+  const v=$("#n2wIn").value.trim(),o=$("#n2wOut");
+  if(!v){o.className="res empty";o.textContent="Result will appear here";nRes=null;return}
+  const r=cheque(v,nLang);
+  if(!r){o.className="res empty";o.textContent="শুধু সংখ্যা লিখুন (সর্বোচ্চ ১৫ অঙ্ক)";nRes=null;return}
+  nRes=r;o.className="res";o.innerHTML="";o.append(r.w);
+  const f=document.createElement("div");f.className="fig";f.textContent=r.fig;o.append(f);
+}
+$("#n2wIn").addEventListener("input",n2w);
+$("#n2wLang").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;nLang=b.dataset.l;document.querySelectorAll("#n2wLang button").forEach(x=>x.classList.toggle("on",x===b));n2w()});
+$("#n2wCopy").onclick=()=>copy(nRes&&nRes.w);
+$("#n2wShare").onclick=()=>share(nRes&&nRes.w);
+$("#n2wSave").onclick=()=>saveRec("Number to Word",nRes&&nRes.fig,nRes&&nRes.w);
+$("#n2wListen").onclick=()=>{
+  if(nRes&&window.Android&&Android.speak){Android.speak(nRes.w,nLang);return}
+  if(nRes&&window.Android){Android.speak(nRes.w,nLang);return}
+  if(!nRes||!("speechSynthesis" in window)){toast("Listen not supported");return}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(nRes.w);u.lang=nLang==="bn"?"bn-BD":"en-IN";speechSynthesis.speak(u);
+};
+
+/* Word to number */
+let wRes=null;
+$("#w2nIn").addEventListener("input",()=>{
+  const v=$("#w2nIn").value.trim(),o=$("#w2nOut");
+  if(!v){o.className="res empty";o.textContent="Result will appear here";wRes=null;return}
+  const r=parse(v);
+  if(r.bad.length){o.className="res empty";o.textContent="বুঝতে পারিনি: "+r.bad.join(", ");wRes=null;return}
+  wRes="Tk "+fmt(r.a,r.b)+"/-";o.className="res";o.textContent=wRes;
+});
+$("#w2nCopy").onclick=()=>copy(wRes);
+$("#w2nShare").onclick=()=>share(wRes);
+$("#w2nSave").onclick=()=>saveRec("Word to Number",$("#w2nIn").value.trim(),wRes);
+
+/* Deposit slip */
+let denoms=store.get("denoms",[1000,500,200,100,50,20,10,5,2,1]),cnt={};
+function renderDen(){
+  const L=$("#denList");L.innerHTML="";
+  denoms.forEach(d=>{
+    const r=document.createElement("div");r.className="den";
+    const NC={1000:"#6a4c93",500:"#2f7d4f",200:"#a8661a",100:"#2f6fb5",50:"#a63d52",20:"#6f7a22",10:"#237f86",5:"#7a5b4f",2:"#58687d",1:"#82609a"};
+    const a=document.createElement("div");a.className="nt";a.style.background="linear-gradient(135deg,"+(NC[d]||"#4f5fb8")+",rgba(0,0,0,.35)),"+(NC[d]||"#4f5fb8");a.setAttribute("aria-label",d+" taka note");
+    const s1=document.createElement("small");s1.textContent="৳";a.append(s1,String(d));
+    const x=document.createElement("span");x.textContent="×";
+    const i=document.createElement("input");i.type="number";i.inputMode="numeric";i.min="0";i.placeholder="0";i.value=cnt[d]||"";i.setAttribute("aria-label",d+" taka notes");
+    const o=document.createElement("output");o.textContent=fmt((cnt[d]||0)*d);
+    i.addEventListener("input",()=>{cnt[d]=Math.max(0,Math.floor(+i.value||0));o.textContent=fmt(cnt[d]*d);depSum()});
+    r.append(a,x,i,o);L.append(r);
+  });
+  depSum();
+}
+let depRes=null;
+function depSum(){
+  let n=0,t=0;denoms.forEach(d=>{n+=cnt[d]||0;t+=(cnt[d]||0)*d});
+  $("#notes").textContent=n;$("#total").textContent=fmt(t);
+  const o=$("#depWords");
+  if(!t){o.className="res empty";o.textContent="মোট কথায় এখানে দেখাবে";depRes=null;return}
+  const en=cheque(String(t),"en"),bn=cheque(String(t),"bn");
+  depRes={t,n,w:en.w+" / "+bn.w};o.className="res";o.innerHTML="";o.append(en.w);
+  const b=document.createElement("div");b.className="fig";b.textContent=bn.w;o.append(b);
+}
+$("#addDen").onclick=()=>{
+  const v=Math.floor(+$("#newDen").value);
+  if(!v||v<1||denoms.includes(v)){toast("সঠিক নতুন মান দিন");return}
+  denoms.push(v);denoms.sort((a,b)=>b-a);store.set("denoms",denoms);$("#newDen").value="";renderDen();
+};
+$("#depReset").onclick=()=>{cnt={};renderDen();toast("Reset")};
+$("#depCopy").onclick=()=>copy(depRes&&depRes.w);
+$("#depSave").onclick=()=>saveRec("Deposit Slip","Notes: "+(depRes?depRes.n:0)+", Tk "+(depRes?fmt(depRes.t):0),depRes&&depRes.w);
+
+/* Records */
+function renderRecs(){
+  const L=$("#recList"),r=store.get("recs",[]);L.innerHTML="";
+  if(!r.length){L.textContent="কোনো রেকর্ড নেই। কোনো হিসাব সেভ করলে এখানে দেখাবে।";return}
+  r.forEach(x=>{
+    const d=document.createElement("div");d.className="rec";
+    const t=document.createElement("div");t.className="t";t.textContent=x.type+" • "+x.time;
+    const i=document.createElement("div");i.textContent=x.input;
+    const w=document.createElement("div");w.className="w";w.textContent=x.result;
+    const c=document.createElement("button");c.textContent="Copy";c.onclick=()=>copy(x.result);
+    const s=document.createElement("button");s.textContent="Share";s.onclick=()=>share(x.result);
+    const del=document.createElement("button");del.textContent="Delete";del.onclick=()=>{store.set("recs",store.get("recs",[]).filter(y=>y.id!==x.id));renderRecs()};
+    d.append(t,i,w,c,s,del);L.append(d);
+  });
+}
+$("#clearAll").onclick=()=>{if(confirm("সব রেকর্ড মুছবেন?")){store.set("recs",[]);renderRecs()}};
+
+renderDen();
+</script>
+</body>
+</html>
